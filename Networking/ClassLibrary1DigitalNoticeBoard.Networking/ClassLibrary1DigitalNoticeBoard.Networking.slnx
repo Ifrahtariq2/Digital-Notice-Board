@@ -1,5 +1,5 @@
 <Solution>
+  <Project Path="../../Database/DigitalNoticeBoard.Database/DigitalNoticeBoard.Database.csproj" Id="91fde6c9-9b98-4b43-9cff-7a4fdc4f2102" />
   <Project Path="ClassLibrary1DigitalNoticeBoard.Networking/DigitalNoticeBoard.Networking.csproj" Id="f40a1660-53d3-4c9a-9b00-5b8e38dd1d2a" />
-  <Project Path="DigitalNoticeBoard.Database/DigitalNoticeBoard.Database.csproj" Id="91fde6c9-9b98-4b43-9cff-7a4fdc4f2102" />
   <Project Path="NetworkingTest/NetworkingTest.csproj" Id="044f2aed-f951-4cee-a22a-667319d14b3b" />
 </Solution>

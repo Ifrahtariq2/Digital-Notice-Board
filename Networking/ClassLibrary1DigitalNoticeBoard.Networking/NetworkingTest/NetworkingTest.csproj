@@ -77,13 +77,13 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Database\DigitalNoticeBoard.Database\DigitalNoticeBoard.Database.csproj">
+      <Project>{91fde6c9-9b98-4b43-9cff-7a4fdc4f2102}</Project>
+      <Name>DigitalNoticeBoard.Database</Name>
+    </ProjectReference>
     <ProjectReference Include="..\ClassLibrary1DigitalNoticeBoard.Networking\DigitalNoticeBoard.Networking.csproj">
       <Project>{f40a1660-53d3-4c9a-9b00-5b8e38dd1d2a}</Project>
       <Name>DigitalNoticeBoard.Networking</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\DigitalNoticeBoard.Database\DigitalNoticeBoard.Database.csproj">
-      <Project>{91fde6c9-9b98-4b43-9cff-7a4fdc4f2102}</Project>
-      <Name>DigitalNoticeBoard.Database</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
