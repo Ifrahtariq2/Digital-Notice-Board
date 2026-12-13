@@ -85,8 +85,8 @@ Digital-Notice-Board/
 │       ├── DatabaseConnection.cs
 │       └── InputValidator.cs
 │
-├── DigitalNoticeBoard.slnx
 ├── .gitignore
+├── DigitalNoticeBoard.slnx
 └── README.md
 ```
 
