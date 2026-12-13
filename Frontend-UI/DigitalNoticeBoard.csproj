@@ -46,6 +46,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="frmAddAdmin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmAddAdmin.Designer.cs">
+      <DependentUpon>frmAddAdmin.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmAdminLogin.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -70,6 +76,12 @@
     <Compile Include="frmClassroomDisplay.Designer.cs">
       <DependentUpon>frmClassroomDisplay.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmManageAdmins.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmManageAdmins.Designer.cs">
+      <DependentUpon>frmManageAdmins.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmViewAnnouncements.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -78,6 +90,9 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="frmAddAdmin.resx">
+      <DependentUpon>frmAddAdmin.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmAdminLogin.resx">
       <DependentUpon>frmAdminLogin.cs</DependentUpon>
     </EmbeddedResource>
@@ -89,6 +104,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmClassroomDisplay.resx">
       <DependentUpon>frmClassroomDisplay.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmManageAdmins.resx">
+      <DependentUpon>frmManageAdmins.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmViewAnnouncements.resx">
       <DependentUpon>frmViewAnnouncements.cs</DependentUpon>
@@ -114,6 +132,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Database\DigitalNoticeBoard.Database\DigitalNoticeBoard.Database.csproj">
+      <Project>{91fde6c9-9b98-4b43-9cff-7a4fdc4f2102}</Project>
+      <Name>DigitalNoticeBoard.Database</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

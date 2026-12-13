@@ -7,14 +7,22 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using DigitalNoticeBoard.Database;
 
 namespace DigitalNoticeBoard
 {
     public partial class frmAdminDashboard : Form
     {
+        private AdminAccount currentAdmin;
         public frmAdminDashboard()
         {
             InitializeComponent();
+        }
+
+        public frmAdminDashboard(AdminAccount admin)
+        {
+            InitializeComponent();
+            currentAdmin = admin;
         }
 
         private void btnCreateAnnouncement_Click(object sender, EventArgs e)
@@ -48,13 +56,25 @@ namespace DigitalNoticeBoard
         private void pnlMain_Resize(object sender, EventArgs e)
         {
             int centerX = (pnlMain.ClientSize.Width - 718) / 2;
-            int centerY = (pnlMain.ClientSize.Height - 170) / 2;
+            int centerY = (pnlMain.ClientSize.Height - 280) / 2;
 
             btnCreateAnnouncement.Location = new Point(centerX, centerY);
             btnViewAnnouncements.Location = new Point(centerX + 418, centerY);
 
             btnClassroomDisplay.Location = new Point(centerX, centerY + 110);
-            btnLogout.Location = new Point(centerX + 418, centerY + 110);
+            btnManageAdmins.Location = new Point(centerX + 418, centerY + 110);
+
+            btnLogout.Location = new Point(
+                (pnlMain.ClientSize.Width - 300) / 2,
+                centerY + 220
+            );
+        }
+
+        private void btnManageAdmins_Click(object sender, EventArgs e)
+        {
+            frmManageAdmins manageAdmins = new frmManageAdmins();
+            manageAdmins.Show();
+            this.Hide();
         }
     }
 }

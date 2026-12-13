@@ -36,6 +36,7 @@
             this.btnClassroomDisplay = new System.Windows.Forms.Button();
             this.btnViewAnnouncements = new System.Windows.Forms.Button();
             this.btnCreateAnnouncement = new System.Windows.Forms.Button();
+            this.btnManageAdmins = new System.Windows.Forms.Button();
             this.pnlHeader.SuspendLayout();
             this.pnlMain.SuspendLayout();
             this.SuspendLayout();
@@ -78,6 +79,7 @@
             // 
             // pnlMain
             // 
+            this.pnlMain.Controls.Add(this.btnManageAdmins);
             this.pnlMain.Controls.Add(this.btnLogout);
             this.pnlMain.Controls.Add(this.btnClassroomDisplay);
             this.pnlMain.Controls.Add(this.btnViewAnnouncements);
@@ -96,7 +98,7 @@
             this.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnLogout.ForeColor = System.Drawing.Color.White;
-            this.btnLogout.Location = new System.Drawing.Point(548, 250);
+            this.btnLogout.Location = new System.Drawing.Point(339, 360);
             this.btnLogout.Name = "btnLogout";
             this.btnLogout.Size = new System.Drawing.Size(300, 60);
             this.btnLogout.TabIndex = 3;
@@ -149,6 +151,20 @@
             this.btnCreateAnnouncement.UseVisualStyleBackColor = false;
             this.btnCreateAnnouncement.Click += new System.EventHandler(this.btnCreateAnnouncement_Click);
             // 
+            // btnManageAdmins
+            // 
+            this.btnManageAdmins.BackColor = System.Drawing.Color.RoyalBlue;
+            this.btnManageAdmins.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnManageAdmins.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnManageAdmins.ForeColor = System.Drawing.Color.White;
+            this.btnManageAdmins.Location = new System.Drawing.Point(548, 250);
+            this.btnManageAdmins.Name = "btnManageAdmins";
+            this.btnManageAdmins.Size = new System.Drawing.Size(300, 60);
+            this.btnManageAdmins.TabIndex = 4;
+            this.btnManageAdmins.Text = "MANAGE ADMINS";
+            this.btnManageAdmins.UseVisualStyleBackColor = false;
+            this.btnManageAdmins.Click += new System.EventHandler(this.btnManageAdmins_Click);
+            // 
             // frmAdminDashboard
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(11F, 28F);
@@ -178,5 +194,6 @@
         private System.Windows.Forms.Button btnClassroomDisplay;
         private System.Windows.Forms.Button btnViewAnnouncements;
         private System.Windows.Forms.Button btnLogout;
+        private System.Windows.Forms.Button btnManageAdmins;
     }
 }

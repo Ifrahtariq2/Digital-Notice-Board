@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DigitalNoticeBoard.Database;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -32,65 +33,43 @@ namespace DigitalNoticeBoard
 
         }
 
-         private void btnLogin_Click(object sender, EventArgs e)
+        private void btnLogin_Click(object sender, EventArgs e)
         {
-            string username = txtUsername.Text;
+            string username = txtUsername.Text.Trim();
             string password = txtPassword.Text;
 
-            if (username == "" || password == "")
+            if (string.IsNullOrWhiteSpace(username) ||
+                string.IsNullOrWhiteSpace(password))
             {
                 MessageBox.Show("Please enter Username and Password.");
+                return;
             }
-            else if (username == "admin" && password == "12345")
+
+            try
             {
+                AdminRepository repository = new AdminRepository();
+                AdminAccount admin = repository.Login(username, password);
+
+                if (admin == null)
+                {
+                    MessageBox.Show("Invalid Username or Password.");
+                    return;
+                }
+
                 MessageBox.Show("Login Successful!");
 
-                frmAdminDashboard dashboard = new frmAdminDashboard();
+                frmAdminDashboard dashboard = new frmAdminDashboard(admin);
                 dashboard.Show();
                 this.Hide();
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Invalid Username or Password.");
+                MessageBox.Show(
+                    "Database Error: " + ex.Message,
+                    "Login Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
-
-
-            
-
-      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         }
 
         private void frmAdminLogin_Load(object sender, EventArgs e)
