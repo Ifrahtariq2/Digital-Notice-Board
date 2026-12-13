@@ -4,13 +4,13 @@
 
 Digital Notice Board is a desktop application developed using C# Windows Forms. It is designed to help administrators create and manage announcements and display them on classroom screens.
 
-The project aims to make announcement sharing easier, faster, and more organized.
+The project makes announcement sharing easier, faster, and more organized through database management and network communication.
 
 ## Project Objectives
 
 - Provide a digital platform for managing announcements.
 - Reduce the use of paper-based notices.
-- Allow administrators to create and view announcements.
+- Allow administrators to create and manage announcements.
 - Display announcements on classroom screens.
 - Improve communication within the institution.
 
@@ -18,15 +18,29 @@ The project aims to make announcement sharing easier, faster, and more organized
 
 ### Completed: Frontend & User Interface
 
-- **Admin Login:** Login interface for the administrator.
-- **Admin Dashboard:** Main dashboard with navigation buttons.
-- **Create Announcement:** Interface to enter an announcement title and message.
-- **View Announcements:** Interface designed to display announcements.
-- **Classroom Display:** Interface designed to show announcements to classroom users.
-- **Form Navigation:** Navigation between the application forms.
-- **Basic UI Testing:** Forms, buttons, and navigation tested.
+- **Admin Login:** Provides a login interface for administrators.
+- **Admin Dashboard:** Provides access to the main application features.
+- **Admin Management:** Allows Super Admins to manage admin accounts.
+- **Create Announcement:** Allows administrators to create announcements.
+- **View Announcements:** Displays saved announcements.
+- **Classroom Display:** Shows announcements to classroom users.
+- **Form Navigation:** Provides navigation between application forms.
 
-**Note:** Announcement publishing currently displays a success message and clears the input fields. Database storage and network delivery have not yet been implemented.
+### Completed: Database & ADO.NET
+
+- **SQL Server Database:** Stores admin accounts and announcements.
+- **Admin Authentication:** Verifies administrator login details.
+- **Admin Management:** Supports adding, updating, viewing, and deactivating admin accounts.
+- **Announcement Management:** Supports saving, retrieving, updating, and deleting announcements.
+- **Database Connectivity:** Connects the application to SQL Server using ADO.NET.
+
+### Completed: TCP Client-Server Networking
+
+- **TCP Server:** Handles connections from classroom clients.
+- **TCP Client:** Connects classroom displays to the server.
+- **Announcement Broadcasting:** Sends announcements to connected classroom clients.
+- **Multiple Clients:** Supports communication with multiple classroom displays.
+- **Connection Handling:** Handles network connections and communication errors.
 
 ## Technologies Used
 
@@ -34,6 +48,9 @@ The project aims to make announcement sharing easier, faster, and more organized
 - Windows Forms
 - .NET Framework 4.7.2
 - Visual Studio 2026
+- SQL Server
+- ADO.NET
+- TCP Client-Server Networking
 
 ## Team Members
 
@@ -51,6 +68,8 @@ Digital-Notice-Board/
 ├── Frontend-UI/
 │   ├── frmAdminLogin.cs
 │   ├── frmAdminDashboard.cs
+│   ├── frmManageAdmins.cs
+│   ├── frmAddAdmin.cs
 │   ├── frmAnnouncement.cs
 │   ├── frmViewAnnouncements.cs
 │   ├── frmClassroomDisplay.cs
@@ -59,23 +78,21 @@ Digital-Notice-Board/
 │
 ├── Networking/
 │
+├── Database/
+│   └── DigitalNoticeBoard.Database/
+│       ├── AdminRepository.cs
+│       ├── AnnouncementRepository.cs
+│       ├── DatabaseConnection.cs
+│       └── InputValidator.cs
+│
 ├── DigitalNoticeBoard.slnx
 ├── .gitignore
 └── README.md
 ```
 
-## Pending Work
-
-The following parts are assigned to team members and are not yet completed:
-
-- TCP Client-Server communication for sending announcements to classroom displays.
-- Handling multiple classroom clients and network errors.
-- SQL Server database integration.
-- ADO.NET connectivity and announcement CRUD operations.
-- Integration of the frontend, networking, and database components.
-
 ## Project Status
 
-The frontend user interface has been completed and uploaded to GitHub.
+**Completed**
 
-Networking and database development are still pending. This README will be updated as the remaining project components are completed.
+The Digital Notice Board project has been developed with frontend, database, and networking components integrated into one application. All team members have contributed according to their assigned responsibilities.
+
