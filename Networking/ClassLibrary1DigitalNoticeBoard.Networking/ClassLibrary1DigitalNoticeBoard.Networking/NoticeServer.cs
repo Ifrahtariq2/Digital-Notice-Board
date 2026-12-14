@@ -2,10 +2,10 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,6 +21,8 @@ namespace DigitalNoticeBoard.Networking
 
         private CancellationTokenSource cancellationTokenSource;
 
+        public event Func<TcpClient, Task> ClientConnected;
+
         public bool IsRunning { get; private set; }
 
         public int ConnectedClientCount
@@ -28,15 +30,12 @@ namespace DigitalNoticeBoard.Networking
             get { return connectedClients.Count; }
         }
 
-        // Start the TCP Server
         public void StartServer(int port)
         {
             if (IsRunning)
-                throw new InvalidOperationException(
-                    "Server is already running.");
+                return;
 
             listener = new TcpListener(IPAddress.Any, port);
-
             listener.Start();
 
             cancellationTokenSource =
@@ -48,7 +47,6 @@ namespace DigitalNoticeBoard.Networking
                 AcceptClientsAsync(cancellationTokenSource.Token));
         }
 
-        // Accept multiple classroom clients
         private async Task AcceptClientsAsync(
             CancellationToken token)
         {
@@ -65,20 +63,26 @@ namespace DigitalNoticeBoard.Networking
                     connectedClients.TryAdd(client, clientLock);
 
                     _ = HandleClientAsync(client, token);
+
+                    Func<TcpClient, Task> handler = ClientConnected;
+
+                    if (handler != null)
+                    {
+                        try
+                        {
+                            await handler(client);
+                        }
+                        catch (Exception)
+                        {
+                            RemoveClient(client);
+                        }
+                    }
                 }
             }
-            catch (ObjectDisposedException)
-            {
-                // Listener was stopped.
-            }
-            catch (SocketException)
-            {
-                if (!token.IsCancellationRequested)
-                    StopServer();
-            }
+            catch (ObjectDisposedException) { }
+            catch (SocketException) { }
         }
 
-        // Monitor connected clients
         private async Task HandleClientAsync(
             TcpClient client,
             CancellationToken token)
@@ -86,7 +90,6 @@ namespace DigitalNoticeBoard.Networking
             try
             {
                 NetworkStream stream = client.GetStream();
-
                 byte[] buffer = new byte[1024];
 
                 while (!token.IsCancellationRequested)
@@ -98,61 +101,39 @@ namespace DigitalNoticeBoard.Networking
                         break;
                 }
             }
-            catch (IOException) { }
-            catch (SocketException) { }
-            catch (OperationCanceledException) { }
-
+            catch (Exception) { }
             finally
             {
                 RemoveClient(client);
             }
         }
 
-        // Broadcast announcement to all connected clients
-        public async Task BroadcastMessageAsync(string message)
+        public async Task SendToClientAsync(
+            TcpClient client,
+            string message)
         {
-            if (!IsRunning)
-                throw new InvalidOperationException(
-                    "Server is not running.");
-
-            if (string.IsNullOrWhiteSpace(message))
-                throw new ArgumentException(
-                    "Message cannot be empty.");
-
-            byte[] data = Encoding.UTF8.GetBytes(message + "\n");
-
-            List<Task> broadcastTasks = new List<Task>();
-
-            foreach (var entry in connectedClients)
+            if (!connectedClients.TryGetValue(
+                client, out SemaphoreSlim clientLock))
             {
-                broadcastTasks.Add(
-                    SendToClientAsync(entry.Key, entry.Value, data));
+                return;
             }
 
-            await Task.WhenAll(broadcastTasks);
-        }
+            byte[] data =
+                Encoding.UTF8.GetBytes(message + "\n");
 
-        // Send message to an individual client
-        private async Task SendToClientAsync(
-            TcpClient client,
-            SemaphoreSlim clientLock,
-            byte[] data)
-        {
             await clientLock.WaitAsync();
 
             try
             {
-                if (!client.Connected)
+                if (client.Connected)
                 {
-                    RemoveClient(client);
-                    return;
+                    NetworkStream stream = client.GetStream();
+
+                    await stream.WriteAsync(
+                        data, 0, data.Length);
+
+                    await stream.FlushAsync();
                 }
-
-                NetworkStream stream = client.GetStream();
-
-                await stream.WriteAsync(data, 0, data.Length);
-
-                await stream.FlushAsync();
             }
             catch (Exception)
             {
@@ -164,18 +145,36 @@ namespace DigitalNoticeBoard.Networking
             }
         }
 
-        // Remove disconnected clients
+        public async Task BroadcastMessageAsync(string message)
+        {
+            if (!IsRunning)
+                throw new InvalidOperationException(
+                    "Server is not running.");
+
+            if (string.IsNullOrWhiteSpace(message))
+                throw new ArgumentException(
+                    "Message cannot be empty.");
+
+            List<Task> tasks = new List<Task>();
+
+            foreach (var entry in connectedClients)
+            {
+                tasks.Add(
+                    SendToClientAsync(entry.Key, message));
+            }
+
+            await Task.WhenAll(tasks);
+        }
+
         private void RemoveClient(TcpClient client)
         {
             if (connectedClients.TryRemove(
                 client, out SemaphoreSlim clientLock))
             {
                 client.Close();
-                clientLock.Dispose();
             }
         }
 
-        // Stop the TCP Server
         public void StopServer()
         {
             if (!IsRunning)
@@ -187,13 +186,13 @@ namespace DigitalNoticeBoard.Networking
 
             listener.Stop();
 
-            foreach (var client in connectedClients.Keys)
+            foreach (TcpClient client in connectedClients.Keys)
             {
                 RemoveClient(client);
             }
 
             cancellationTokenSource.Dispose();
+            cancellationTokenSource = null;
         }
     }
 }
-

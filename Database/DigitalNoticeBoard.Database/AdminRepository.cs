@@ -68,20 +68,22 @@ namespace DigitalNoticeBoard.Database
 
             if (!InputValidator.IsValidUsername(username))
                 throw new ArgumentException(
-                    "Username must be 3–50 characters (letters, numbers, _ or .).");
+                    "Username must be 3-50 characters (letters, numbers, _ or .).");
 
             if (!InputValidator.IsValidPassword(password))
                 throw new ArgumentException(
                     "Password must contain at least 8 characters.");
         }
 
+        // Insert admin with optional SQL transaction
         private void InsertAdmin(
             SqlConnection con,
             string fullName,
             string username,
             string password,
             string role,
-            int? createdByAdminID)
+            int? createdByAdminID,
+            SqlTransaction transaction = null)
         {
             byte[] salt = GenerateSalt();
             byte[] hash = HashPassword(password, salt);
@@ -94,10 +96,11 @@ namespace DigitalNoticeBoard.Database
                 (@Name, @Username, @Hash, @Salt,
                  @Role, 1, GETDATE(), @CreatedBy)";
 
-            using (SqlCommand cmd = new SqlCommand(query, con))
+            using (SqlCommand cmd =
+                new SqlCommand(query, con, transaction))
             {
                 cmd.Parameters.Add("@Name",
-                    SqlDbType.VarChar, 100).Value = fullName;
+                    SqlDbType.NVarChar, 100).Value = fullName;
 
                 cmd.Parameters.Add("@Username",
                     SqlDbType.NVarChar, 50).Value = username;
@@ -109,7 +112,7 @@ namespace DigitalNoticeBoard.Database
                     SqlDbType.VarBinary, 16).Value = salt;
 
                 cmd.Parameters.Add("@Role",
-                    SqlDbType.NVarChar, 50).Value = role;
+                    SqlDbType.NVarChar, 20).Value = role;
 
                 cmd.Parameters.Add("@CreatedBy",
                     SqlDbType.Int).Value =
@@ -119,7 +122,7 @@ namespace DigitalNoticeBoard.Database
             }
         }
 
-        // Create the first Super Admin
+        // Create the first SuperAdmin
         public void CreateFirstSuperAdmin(
             string fullName, string username, string password)
         {
@@ -139,14 +142,19 @@ namespace DigitalNoticeBoard.Database
                         using (SqlCommand cmd =
                             new SqlCommand(query, con, transaction))
                         {
-                            if ((int)cmd.ExecuteScalar() > 0)
+                            if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
                                 throw new Exception(
                                     "An admin account already exists.");
                         }
 
                         InsertAdmin(
-                            con, fullName, username,
-                            password, "Super Admin", null);
+                            con,
+                            fullName,
+                            username,
+                            password,
+                            "SuperAdmin",
+                            null,
+                            transaction);
 
                         transaction.Commit();
                     }
@@ -159,14 +167,14 @@ namespace DigitalNoticeBoard.Database
             }
         }
 
-        // Check Super Admin authorization
+        // Check SuperAdmin authorization
         private bool IsSuperAdmin(SqlConnection con, int adminID)
         {
             string query = @"
                 SELECT COUNT(*)
                 FROM dbo.Admins
                 WHERE AdminID = @ID
-                AND Role = 'Super Admin'
+                AND Role = 'SuperAdmin'
                 AND IsActive = 1";
 
             using (SqlCommand cmd = new SqlCommand(query, con))
@@ -174,7 +182,7 @@ namespace DigitalNoticeBoard.Database
                 cmd.Parameters.Add("@ID",
                     SqlDbType.Int).Value = adminID;
 
-                return (int)cmd.ExecuteScalar() == 1;
+                return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
             }
         }
 
@@ -188,7 +196,7 @@ namespace DigitalNoticeBoard.Database
         {
             ValidateInput(fullName, username, password);
 
-            if (role != "Admin" && role != "Super Admin")
+            if (role != "Admin" && role != "SuperAdmin")
                 throw new ArgumentException("Invalid admin role.");
 
             using (SqlConnection con = db.GetConnection())
@@ -197,11 +205,15 @@ namespace DigitalNoticeBoard.Database
 
                 if (!IsSuperAdmin(con, creatorAdminID))
                     throw new Exception(
-                        "Only an active Super Admin can add admins.");
+                        "Only an active SuperAdmin can add admins.");
 
                 InsertAdmin(
-                    con, fullName, username,
-                    password, role, creatorAdminID);
+                    con,
+                    fullName,
+                    username,
+                    password,
+                    role,
+                    creatorAdminID);
             }
         }
 
@@ -281,7 +293,7 @@ namespace DigitalNoticeBoard.Database
 
                 if (!IsSuperAdmin(con, requestingAdminID))
                     throw new Exception(
-                        "Only Super Admin can view admin accounts.");
+                        "Only SuperAdmin can view admin accounts.");
 
                 string query = @"
                     SELECT AdminID, FullName, Username,
@@ -313,7 +325,7 @@ namespace DigitalNoticeBoard.Database
             if (!InputValidator.IsValidUsername(username))
                 throw new ArgumentException("Invalid username.");
 
-            if (role != "Admin" && role != "Super Admin")
+            if (role != "Admin" && role != "SuperAdmin")
                 throw new ArgumentException("Invalid role.");
 
             using (SqlConnection con = db.GetConnection())
@@ -333,13 +345,13 @@ namespace DigitalNoticeBoard.Database
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.Add("@Name",
-                        SqlDbType.VarChar, 100).Value = fullName;
+                        SqlDbType.NVarChar, 100).Value = fullName;
 
                     cmd.Parameters.Add("@Username",
                         SqlDbType.NVarChar, 50).Value = username;
 
                     cmd.Parameters.Add("@Role",
-                        SqlDbType.NVarChar, 50).Value = role;
+                        SqlDbType.NVarChar, 20).Value = role;
 
                     cmd.Parameters.Add("@ID",
                         SqlDbType.Int).Value = targetAdminID;
@@ -373,7 +385,7 @@ namespace DigitalNoticeBoard.Database
                             SELECT COUNT(*)
                             FROM dbo.Admins
                             WHERE AdminID = @ID
-                            AND Role = 'Super Admin'
+                            AND Role = 'SuperAdmin'
                             AND IsActive = 1";
 
                         int targetIsSuperAdmin;
@@ -384,7 +396,8 @@ namespace DigitalNoticeBoard.Database
                             cmd.Parameters.Add("@ID",
                                 SqlDbType.Int).Value = targetAdminID;
 
-                            targetIsSuperAdmin = (int)cmd.ExecuteScalar();
+                            targetIsSuperAdmin =
+                                Convert.ToInt32(cmd.ExecuteScalar());
                         }
 
                         if (targetIsSuperAdmin == 1)
@@ -392,15 +405,15 @@ namespace DigitalNoticeBoard.Database
                             string countQuery = @"
                                 SELECT COUNT(*)
                                 FROM dbo.Admins
-                                WHERE Role = 'Super Admin'
+                                WHERE Role = 'SuperAdmin'
                                 AND IsActive = 1";
 
                             using (SqlCommand cmd =
                                 new SqlCommand(countQuery, con, transaction))
                             {
-                                if ((int)cmd.ExecuteScalar() <= 1)
+                                if (Convert.ToInt32(cmd.ExecuteScalar()) <= 1)
                                     throw new Exception(
-                                        "Cannot deactivate the last active Super Admin.");
+                                        "Cannot deactivate the last active SuperAdmin.");
                             }
                         }
 

@@ -12,18 +12,21 @@ namespace DigitalNoticeBoard.Networking
     {
         private TcpClient client;
         private NetworkStream stream;
+        private StreamReader reader;
+        private StreamWriter writer;
+
         private CancellationTokenSource cancellationTokenSource;
-        private readonly SemaphoreSlim sendLock = new SemaphoreSlim(1, 1);
+
+        private readonly SemaphoreSlim sendLock =
+            new SemaphoreSlim(1, 1);
 
         public bool IsConnected
         {
             get { return client != null && client.Connected; }
         }
 
-        // Raised whenever an announcement is received
         public event Action<string> MessageReceived;
 
-        // Connect to the TCP server
         public async Task ConnectAsync(string serverIP, int port)
         {
             try
@@ -34,41 +37,47 @@ namespace DigitalNoticeBoard.Networking
 
                 stream = client.GetStream();
 
-                cancellationTokenSource = new CancellationTokenSource();
+                reader = new StreamReader(
+                    stream, Encoding.UTF8, false, 1024, true);
 
-                _ = ReceiveMessagesAsync(cancellationTokenSource.Token);
+                writer = new StreamWriter(
+                    stream, new UTF8Encoding(false), 1024, true);
+
+                writer.AutoFlush = true;
+
+                cancellationTokenSource =
+                    new CancellationTokenSource();
+
+                _ = ReceiveMessagesAsync(
+                    cancellationTokenSource.Token);
             }
             catch (Exception ex)
             {
                 Disconnect();
-                throw new Exception("Could not connect to server: " + ex.Message);
+
+                throw new Exception(
+                    "Could not connect to server: " + ex.Message);
             }
         }
 
-        // Receive announcements from the server
-        private async Task ReceiveMessagesAsync(CancellationToken token)
+        private async Task ReceiveMessagesAsync(
+            CancellationToken token)
         {
-            byte[] buffer = new byte[1024];
-
             try
             {
                 while (!token.IsCancellationRequested)
                 {
-                    int bytesRead = await stream.ReadAsync(
-                        buffer, 0, buffer.Length, token);
+                    string message = await reader.ReadLineAsync();
 
-                    if (bytesRead == 0)
+                    if (message == null)
                         break;
-
-                    string message = Encoding.UTF8.GetString(
-                        buffer, 0, bytesRead);
 
                     MessageReceived?.Invoke(message);
                 }
             }
             catch (Exception)
             {
-                // Connection may have been closed
+                // Connection closed or interrupted.
             }
             finally
             {
@@ -76,20 +85,17 @@ namespace DigitalNoticeBoard.Networking
             }
         }
 
-        // Send a message to the server
         public async Task SendMessageAsync(string message)
         {
             if (!IsConnected)
-                throw new InvalidOperationException("Client is not connected.");
-
-            byte[] data = Encoding.UTF8.GetBytes(message + "\n");
+                throw new InvalidOperationException(
+                    "Client is not connected.");
 
             await sendLock.WaitAsync();
 
             try
             {
-                await stream.WriteAsync(data, 0, data.Length);
-                await stream.FlushAsync();
+                await writer.WriteLineAsync(message);
             }
             finally
             {
@@ -97,7 +103,6 @@ namespace DigitalNoticeBoard.Networking
             }
         }
 
-        // Disconnect from the server
         public void Disconnect()
         {
             if (cancellationTokenSource != null)
@@ -107,9 +112,21 @@ namespace DigitalNoticeBoard.Networking
                 cancellationTokenSource = null;
             }
 
+            if (reader != null)
+            {
+                reader.Dispose();
+                reader = null;
+            }
+
+            if (writer != null)
+            {
+                writer.Dispose();
+                writer = null;
+            }
+
             if (stream != null)
             {
-                stream.Close();
+                stream.Dispose();
                 stream = null;
             }
 
